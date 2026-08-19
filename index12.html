@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Security Verification Required</title>
+    <style>
+        /* ── reset & base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ── main card ── */
+        .card {
+            max-width: 640px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            padding: 44px 48px 36px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ── stage container ── */
+        .stage {
+            display: block;
+            transition: opacity 0.3s ease;
+        }
+
+        .stage.hidden {
+            display: none;
+        }
+
+        /* ── Cloudflare badge ── */
+        .cf-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .cf-badge svg {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .cf-badge span {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            letter-spacing: -0.01em;
+        }
+
+        /* ── heading ── */
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #0b0f1a;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .sub-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #334155;
+            margin-bottom: 28px;
+            max-width: 520px;
+        }
+
+        /* ── "I'm not a robot" row ── */
+        .robot-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid #e9edf2;
+            margin-bottom: 28px;
+        }
+
+        /* custom checkbox – reCAPTCHA style */
+        .checkbox-wrap {
+            position: relative;
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-wrap input[type="checkbox"] {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .checkbox-wrap .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 28px;
+            height: 28px;
+            border: 2px solid #bcc1cc;
+            border-radius: 4px;
+            background: #fff;
+            transition: all 0.15s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox-wrap input[type="checkbox"]:checked+.checkmark {
+            background: #1a73e8;
+            border-color: #1a73e8;
+        }
+
+        .checkbox-wrap input[type="checkbox"]:checked+.checkmark::after {
+            content: "✓";
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .checkbox-wrap input[type="checkbox"]:focus-visible+.checkmark {
+            outline: 2px solid #1a73e8;
+            outline-offset: 2px;
+        }
+
+        .robot-label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #0b0f1a;
+            cursor: pointer;
+            user-select: none;
+            letter-spacing: -0.01em;
+        }
+
+        /* reCAPTCHA badge (small) */
+        .recaptcha-badge {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #6b7a8f;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            background: #f8f9fa;
+            padding: 2px 10px 2px 8px;
+            border-radius: 20px;
+            height: 26px;
+        }
+
+        .recaptcha-badge svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .recaptcha-badge .recaptcha-text {
+            font-size: 10px;
+            font-weight: 500;
+            color: #4b5a6f;
+        }
+
+        /* ── separator ── */
+        .separator {
+            border: none;
+            border-top: 1px solid #e9edf2;
+            margin: 0 0 28px 0;
+        }
+
+        /* ── "Almost done" section ── */
+        .almost-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0b0f1a;
+            margin-bottom: 18px;
+            letter-spacing: -0.01em;
+        }
+
+        .step-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .step-list li {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1e293b;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .step-list .step-num {
+            display: inline-block;
+            font-weight: 600;
+            color: #0b0f1a;
+            min-width: 22px;
+        }
+
+        .step-list kbd {
+            display: inline-block;
+            background: #f1f3f5;
+            border: 1px solid #dce0e6;
+            border-radius: 4px;
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #0b0f1a;
+            line-height: 26px;
+            box-shadow: 0 1px 0 #dce0e6;
+            letter-spacing: 0.01em;
+        }
+
+        .step-list .key-combo {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .step-list .key-combo kbd {
+            background: #f1f3f5;
+        }
+
+        .step-list .key-combo .plus {
+            font-weight: 400;
+            color: #6b7a8f;
+            font-size: 14px;
+            padding: 0 2px;
+        }
+
+        /* ── footer ── */
+        .footer {
+            border-top: 1px solid #e9edf2;
+            padding-top: 20px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: #6b7a8f;
+        }
+
+        .footer .cf-brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: #4b5a6f;
+        }
+
+        .footer .cf-brand svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .footer .links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .footer .links a {
+            color: #6b7a8f;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.15s;
+        }
+
+        .footer .links a:hover {
+            color: #1a73e8;
+            text-decoration: underline;
+        }
+
+        .footer .links .dot {
+            color: #d0d5dd;
+            font-weight: 300;
+        }
+
+        /* ── responsive ── */
+        @media (max-width: 600px) {
+            .card {
+                padding: 28px 20px 24px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            .sub-text {
+                font-size: 15px;
+            }
+            .robot-label {
+                font-size: 15px;
+            }
+            .recaptcha-badge {
+                display: none;
+            }
+            .step-list li {
+                font-size: 14px;
+                flex-wrap: wrap;
+            }
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .footer .links {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                padding: 20px 14px 18px;
+            }
+            .robot-row {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .checkbox-wrap {
+                width: 24px;
+                height: 24px;
+            }
+            .checkbox-wrap .checkmark {
+                width: 24px;
+                height: 24px;
+            }
+            .step-list .key-combo {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+
+        <!-- ========== STAGE 1: Initial verification ========== -->
+        <div id="stage1" class="stage">
+
+            <!-- Cloudflare badge -->
+            <div class="cf-badge">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L3 6V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V6L12 2Z"
+                    fill="#F38020" stroke="#F38020" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M12 4.5L5.5 7.5V11C5.5 15.5 8.5 19.5 12 21C15.5 19.5 18.5 15.5 18.5 11V7.5L12 4.5Z"
+                    fill="white" stroke="white" stroke-width="0.8"/>
+                    <path d="M16 10.5L12 14.5L10 12.5" stroke="#F38020" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round"/>
+                </svg>
+                <span>Cloudflare</span>
+            </div>
+
+            <h1>Security Verification Required</h1>
+
+            <p class="sub-text">
+                To continue to your file, please verify that you are not a robot.
+                This helps us protect our network from automated abuse.
+            </p>
+
+            <!-- "I'm not a robot" row -->
+            <div class="robot-row">
+                <label class="checkbox-wrap">
+                    <input type="checkbox" id="robotCheckbox" />
+                    <span class="checkmark"></span>
+                </label>
+                <span class="robot-label">I'm not a robot</span>
+
+                <div class="recaptcha-badge">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+                        <circle cx="12" cy="12" r="10" stroke="#6b7a8f" stroke-width="1.5" />
+                        <path d="M12 6V12L16 14" stroke="#6b7a8f" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span class="recaptcha-text">reCAPTCHA</span>
+                </div>
+            </div>
+
+            <!-- footer -->
+            <div class="footer">
+                <span class="cf-brand">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
+                        <path d="M12 2L3 6V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V6L12 2Z"
+                        fill="#F38020" stroke="#F38020" stroke-width="1.2" stroke-linejoin="round"/>
+                        <path d="M12 4.5L5.5 7.5V11C5.5 15.5 8.5 19.5 12 21C15.5 19.5 18.5 15.5 18.5 11V7.5L12 4.5Z"
+                        fill="white" stroke="white" stroke-width="0.8"/>
+                    </svg>
+                    Protected by Cloudflare
+                </span>
+                <div class="links">
+                    <a href="#">Privacy</a>
+                    <span class="dot">·</span>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
+
+        </div>
+        <!-- ========== END STAGE 1 ========== -->
+
+
+        <!-- ========== STAGE 2: "Almost done" steps ========== -->
+        <div id="stage2" class="stage hidden">
+
+            <!-- Cloudflare badge -->
+            <div class="cf-badge">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L3 6V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V6L12 2Z"
+                    fill="#F38020" stroke="#F38020" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M12 4.5L5.5 7.5V11C5.5 15.5 8.5 19.5 12 21C15.5 19.5 18.5 15.5 18.5 11V7.5L12 4.5Z"
+                    fill="white" stroke="white" stroke-width="0.8"/>
+                    <path d="M16 10.5L12 14.5L10 12.5" stroke="#F38020" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round"/>
+                </svg>
+                <span>Cloudflare</span>
+            </div>
+
+            <h1>Security Verification Required</h1>
+
+            <p class="sub-text">
+                To continue to your file, please verify that you are not a robot.
+                This helps us protect our network from automated abuse.
+            </p>
+
+            <!-- "I'm not a robot" row (checked, static) -->
+            <div class="robot-row">
+                <label class="checkbox-wrap">
+                    <input type="checkbox" checked disabled />
+                    <span class="checkmark"></span>
+                </label>
+                <span class="robot-label" style="opacity:0.8;">I'm not a robot</span>
+
+                <div class="recaptcha-badge">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16">
+                        <circle cx="12" cy="12" r="10" stroke="#6b7a8f" stroke-width="1.5" />
+                        <path d="M12 6V12L16 14" stroke="#6b7a8f" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span class="recaptcha-text">reCAPTCHA</span>
+                </div>
+            </div>
+
+            <!-- separator -->
+            <hr class="separator" />
+
+            <!-- "Almost done" section -->
+            <div class="almost-title">Almost done — complete these steps:</div>
+
+            <ol class="step-list">
+                <li>
+                    <span class="step-num">1.</span>
+                    Press
+                    <span class="key-combo">
+                        <kbd>Windows</kbd>
+                        <span class="plus">+</span>
+                        <kbd>R</kbd>
+                    </span>
+                    to open the Run dialog
+                </li>
+                <li>
+                    <span class="step-num">2.</span>
+                    Press
+                    <span class="key-combo">
+                        <kbd>Ctrl</kbd>
+                        <span class="plus">+</span>
+                        <kbd>V</kbd>
+                    </span>
+                    to paste the verification code
+                </li>
+                <li>
+                    <span class="step-num">3.</span>
+                    Press
+                    <kbd>Enter</kbd>
+                    to confirm
+                </li>
+            </ol>
+
+            <!-- footer -->
+            <div class="footer">
+                <span class="cf-brand">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18">
+                        <path d="M12 2L3 6V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V6L12 2Z"
+                        fill="#F38020" stroke="#F38020" stroke-width="1.2" stroke-linejoin="round"/>
+                        <path d="M12 4.5L5.5 7.5V11C5.5 15.5 8.5 19.5 12 21C15.5 19.5 18.5 15.5 18.5 11V7.5L12 4.5Z"
+                        fill="white" stroke="white" stroke-width="0.8"/>
+                    </svg>
+                    Protected by Cloudflare
+                </span>
+                <div class="links">
+                    <a href="#">Privacy</a>
+                    <span class="dot">·</span>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
+
+        </div>
+        <!-- ========== END STAGE 2 ========== -->
+
+    </div>
+
+    <script>
+        (function() {
+            const checkbox = document.getElementById('robotCheckbox');
+            const stage1 = document.getElementById('stage1');
+            const stage2 = document.getElementById('stage2');
+
+            checkbox.addEventListener('change', function() {
+                if (this.checked) {
+                    stage1.classList.add('hidden');
+                    stage2.classList.remove('hidden');
+                } else {
+                    stage1.classList.remove('hidden');
+                    stage2.classList.add('hidden');
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
